@@ -5,6 +5,7 @@ Usage:
     python scripts/inject_audio.py results/local
     python scripts/inject_audio.py results/local/log.html results/local/report.html
 """
+
 from __future__ import annotations
 
 import sys
@@ -12,7 +13,9 @@ from pathlib import Path
 
 MARKER = "<!-- v2-audio-player -->"
 
-SNIPPET = MARKER + r"""
+SNIPPET = (
+    MARKER
+    + r"""
 <style>
 .v2-player{margin:8px 0;padding:10px 12px;border:1px solid #dee2e6;border-radius:10px;background:#f8f9fa;max-width:680px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#212529}
 .v2-title{font-size:12px;font-weight:600;color:#495057;margin-bottom:6px}
@@ -151,6 +154,7 @@ body[data-theme="dark"] .v2-wave{background:#12151a;border-color:#30363d}
 })();
 </script>
 """
+)
 
 
 def inject(path: Path) -> bool:

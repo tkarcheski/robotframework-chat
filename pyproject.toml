@@ -18,3 +18,15 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["libraries", "listener"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+exclude = ["results", ".venv", "artifacts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"results/**" = ["ALL"]
+"scripts/inject_audio.py" = ["E501"]

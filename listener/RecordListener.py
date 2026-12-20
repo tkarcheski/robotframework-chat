@@ -3,6 +3,7 @@
 Usage:
     robot --listener listener/RecordListener.py:<results-dir> ...
 """
+
 from __future__ import annotations
 
 import json
@@ -30,12 +31,14 @@ class RecordListener:
         self._write({"event": "suite_start", "suite": result.name})
 
     def end_suite(self, data, result):
-        self._write({
-            "event": "suite_end",
-            "suite": result.name,
-            "status": result.status,
-            "elapsed": result.elapsed_time.total_seconds(),
-        })
+        self._write(
+            {
+                "event": "suite_end",
+                "suite": result.name,
+                "status": result.status,
+                "elapsed": result.elapsed_time.total_seconds(),
+            }
+        )
 
     def start_test(self, data, result):
         self._test = result.name
@@ -43,14 +46,16 @@ class RecordListener:
         self._write({"event": "test_start", "test": result.name, "tags": list(result.tags)})
 
     def end_test(self, data, result):
-        self._write({
-            "event": "test_end",
-            "test": result.name,
-            "status": result.status,
-            "message": result.message,
-            "elapsed": time.time() - self._start if self._start else None,
-            "tags": list(result.tags),
-        })
+        self._write(
+            {
+                "event": "test_end",
+                "test": result.name,
+                "status": result.status,
+                "message": result.message,
+                "elapsed": time.time() - self._start if self._start else None,
+                "tags": list(result.tags),
+            }
+        )
 
     def close(self):
         self._write({"event": "close"})
