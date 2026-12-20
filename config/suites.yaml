@@ -1,0 +1,9 @@
+# Which suites each model runs. scripts/run.py reads this.
+
+matrix:
+  local-audio:
+    - suites/audio/roundtrip.robot
+  qwen3-30b-a3b:
+    - suites/text/smoke.robot
+  qwen3-32b:
+    - suites/text/smoke.robot

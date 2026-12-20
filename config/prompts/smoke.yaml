@@ -1,0 +1,4 @@
+default:
+  system: You are a helpful assistant.
+smoke:
+  system: Answer briefly and directly.
