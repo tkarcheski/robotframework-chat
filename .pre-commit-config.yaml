@@ -32,3 +32,15 @@ repos:
         language: system
         pass_filenames: false
         files: ^suites/.*\.robot$
+      - id: robot-tests
+        name: robot tests (modified suites)
+        entry: .venv/bin/python scripts/precommit_tests.py
+        language: system
+        pass_filenames: true
+        stages: [pre-commit]
+        files: ^(suites/.*\.robot|libraries/.*\.py|resources/.*\.resource)$
+      - id: commit-body-tests
+        name: record verified tests in commit body
+        entry: scripts/record_commit_body.py
+        language: system
+        stages: [prepare-commit-msg]
