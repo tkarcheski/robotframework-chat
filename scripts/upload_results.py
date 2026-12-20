@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Post-push hook: upload pre-commit test results to the branch's pull request.
+"""Post-push hook: publish pre-commit test results to the branch's pull request.
 
-Finds the open PR for the current branch via gh, then attaches the latest
-results/precommit/ artifacts (log.html, report.html, output.xml, listener.jsonl)
-as a PR comment with download links from a per-branch release.
+Commits the results/precommit/ artifacts (log.html, report.html, output.xml,
+listener.jsonl) into results/ on the branch, pushes, and posts a PR comment
+linking to them. No release and no gist is created; the artifacts live in the
+repo as committed evidence.
 """
 
 from __future__ import annotations
@@ -47,37 +48,6 @@ def find_pr(branch: str) -> dict | None:
     return json.loads(proc.stdout)
 
 
-def upload_release(branch: str, sha: str) -> str | None:
-    """Create (or reuse) a per-branch release and attach the artifacts."""
-    tag = f"precommit-{branch.replace('/', '-')}-{sha[:8]}"
-    files = [str(RESULTS / name) for name in ARTIFACTS if (RESULTS / name).exists()]
-    if not files:
-        return None
-    existing = run("gh", "release", "view", tag, check=False)
-    if existing.returncode != 0:
-        created = run(
-            "gh",
-            "release",
-            "create",
-            tag,
-            "--target",
-            sha,
-            "--title",
-            f"Pre-commit results ({branch})",
-            "--notes",
-            "Uploaded by post-push hook.",
-            check=False,
-        )
-        if created.returncode != 0:
-            print(f"[post-push] release create failed: {created.stderr.strip()}")
-            return None
-    uploaded = run("gh", "release", "upload", tag, *files, "--clobber", check=False)
-    if uploaded.returncode != 0:
-        print(f"[post-push] release upload failed: {uploaded.stderr.strip()}")
-        return None
-    return f"https://github.com/{repo_slug()}/releases/tag/{tag}"
-
-
 def repo_slug() -> str:
     url = run("git", "remote", "get-url", "origin").stdout.strip()
     # SSH form: git@github.com:owner/repo.git
@@ -89,10 +59,40 @@ def repo_slug() -> str:
     return url.removesuffix(".git")
 
 
-def comment(pr_number: int, release_url: str | None, sha: str) -> None:
+def commit_artifacts(sha: str) -> str | None:
+    """Copy results/precommit/ artifacts into results/<sha>/ and commit+push.
+
+    Returns the relative path of the committed artifacts, or None if there was
+    nothing to commit.
+    """
+    files = [RESULTS / name for name in ARTIFACTS if (RESULTS / name).exists()]
+    if not files:
+        return None
+    dest = ROOT / "results" / sha[:8]
+    dest.mkdir(parents=True, exist_ok=True)
+    for path in files:
+        (dest / path.name).write_bytes(path.read_bytes())
+    run("git", "add", str(dest.relative_to(ROOT)))
+    committed = run(
+        "git",
+        "commit",
+        "-m",
+        f"chore(results): record pre-commit run {sha[:8]}",
+        check=False,
+    )
+    if committed.returncode != 0:
+        print(f"[post-push] commit failed: {committed.stderr.strip()}")
+        return None
+    pushed = run("git", "push", check=False)
+    if pushed.returncode != 0:
+        print(f"[post-push] push failed: {pushed.stderr.strip()}")
+    return str(dest.relative_to(ROOT))
+
+
+def comment(pr_number: int, sha: str, path: str | None) -> None:
     lines = [f"Pre-commit test results for `{sha[:8]}`."]
-    if release_url:
-        lines.append(f"Artifacts (log.html, report.html, output.xml, listener.jsonl): {release_url}")
+    if path:
+        lines.append(f"Artifacts committed to `{path}/` (log.html, report.html, output.xml, listener.jsonl).")
     else:
         lines.append("No results/precommit/ artifacts found — run `pre-commit run robot-tests` first.")
     body = "\n".join(lines)
@@ -109,9 +109,9 @@ def main() -> int:
     if not stamp_matches(sha):
         print("[post-push] no test run recorded for this commit — skipping upload")
         return 0
-    release_url = upload_release(branch, sha)
-    comment(pr["number"], release_url, sha)
-    print(f"[post-push] uploaded results to PR #{pr['number']}")
+    path = commit_artifacts(sha)
+    comment(pr["number"], sha, path)
+    print(f"[post-push] published results to PR #{pr['number']}")
     return 0
 
 
