@@ -22,6 +22,20 @@ def run(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(args, cwd=ROOT, capture_output=True, text=True, check=check)
 
 
+def git_dir() -> Path:
+    out = run("git", "rev-parse", "--git-common-dir").stdout.strip()
+    path = Path(out)
+    return path if path.is_absolute() else ROOT / path
+
+
+def stamp_matches(head: str) -> bool:
+    """True only if the robot-tests hook ran for this exact commit."""
+    stamp = git_dir() / "V2_VERIFIED_STAMP"
+    if not stamp.exists():
+        return False
+    return stamp.read_text().strip() == head
+
+
 def current_branch() -> str:
     return run("git", "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
 
@@ -41,7 +55,7 @@ def upload_release(branch: str, sha: str) -> str | None:
         return None
     existing = run("gh", "release", "view", tag, check=False)
     if existing.returncode != 0:
-        run(
+        created = run(
             "gh",
             "release",
             "create",
@@ -54,13 +68,25 @@ def upload_release(branch: str, sha: str) -> str | None:
             "Uploaded by post-push hook.",
             check=False,
         )
-    run("gh", "release", "upload", tag, *files, "--clobber", check=False)
+        if created.returncode != 0:
+            print(f"[post-push] release create failed: {created.stderr.strip()}")
+            return None
+    uploaded = run("gh", "release", "upload", tag, *files, "--clobber", check=False)
+    if uploaded.returncode != 0:
+        print(f"[post-push] release upload failed: {uploaded.stderr.strip()}")
+        return None
     return f"https://github.com/{repo_slug()}/releases/tag/{tag}"
 
 
 def repo_slug() -> str:
     url = run("git", "remote", "get-url", "origin").stdout.strip()
-    return url.split("github.com:")[-1].removesuffix(".git")
+    # SSH form: git@github.com:owner/repo.git
+    if "github.com:" in url:
+        return url.split("github.com:")[-1].removesuffix(".git")
+    # HTTPS form: https://github.com/owner/repo.git
+    if "github.com/" in url:
+        return url.split("github.com/")[-1].removesuffix(".git")
+    return url.removesuffix(".git")
 
 
 def comment(pr_number: int, release_url: str | None, sha: str) -> None:
@@ -79,6 +105,9 @@ def main() -> int:
     pr = find_pr(branch)
     if pr is None:
         print("[post-push] no open PR for this branch — skipping upload")
+        return 0
+    if not stamp_matches(sha):
+        print("[post-push] no test run recorded for this commit — skipping upload")
         return 0
     release_url = upload_release(branch, sha)
     comment(pr["number"], release_url, sha)
