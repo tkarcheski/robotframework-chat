@@ -1,5 +1,11 @@
 # AGENTS.md
 
+## Identity
+
+Agents working this repo self-identify as `harness:model`. The default for this
+setup is `opencode:qwen4`. Use it in commit trailers, PR comments, and any
+sign-off so provenance is clear.
+
 ## Requirements
 
 1. The system shall produce or enhance AI models with verified results.
@@ -23,6 +29,13 @@
 - **Post-merge cleanup is mandatory.** After an issue's branch merges:
   `git worktree remove ../rfc-issue-<N>`, `git branch -D issue-<N>-<slug>`,
   delete the remote branch, close the issue. No stale worktrees or branches left behind.
+- **No unverified commits.** Never commit code you have not tested. If you did not
+  run it, do not mark the commit with any sign-off.
+- **Mark unverified work as WIP.** A change that has not been verified carries a
+  `[wip]` marker in its commit subject (or a `WIP` label on the PR) until it is
+  verified. Remove the marker only once the verifying run is recorded.
+- **Sign-offs are earned, not assumed.** Add a sign-off trailer only for work you
+  actually verified. Sign-offs self-identify as `harness:model` (see Identity).
 - No placeholders, fake data, or dead code. Only build what is used.
 - Atomic commits; Conventional Commits enforced by `scripts/check_commit_msg.py`.
 - `results/` is committed evidence; `artifacts/` is gitignored.
@@ -37,4 +50,5 @@ pre-commit run --all-files
 ```
 
 Hooks: `pre-commit install --hook-type commit-msg --hook-type prepare-commit-msg`.
-CI contract: see `CI.md`. Review checklist: see `REVIEW.md`.
+CI contract: see `CI.md`. Review checklist: see `REVIEW.md`. gh CLI usage: see `GH.md`.
+PR babysitter: see `skills/pr-babysitter/`.
