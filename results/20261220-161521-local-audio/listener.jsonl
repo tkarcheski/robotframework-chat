@@ -1,0 +1,11 @@
+{"event": "suite_start", "suite": "Tts & Stt", "ts": 1797804921.1299012}
+{"event": "suite_start", "suite": "Tts", "ts": 1797804921.130812}
+{"event": "test_start", "test": "Tts Long Form", "tags": ["audio", "smoke"], "ts": 1797804921.130928}
+{"event": "test_end", "test": "Tts Long Form", "status": "FAIL", "message": "No keyword with name 'Speak' found.", "elapsed": 0.00046706199645996094, "tags": ["audio", "smoke"], "ts": 1797804921.131395}
+{"event": "suite_end", "suite": "Tts", "status": "FAIL", "elapsed": 0.001558, "ts": 1797804921.131574}
+{"event": "suite_start", "suite": "Stt", "ts": 1797804921.132792}
+{"event": "test_start", "test": "Stt Round Trip", "tags": ["audio", "smoke"], "ts": 1797804921.132885}
+{"event": "test_end", "test": "Stt Round Trip", "status": "FAIL", "message": "No keyword with name 'Speak' found.", "elapsed": 0.00040602684020996094, "tags": ["audio", "smoke"], "ts": 1797804921.133292}
+{"event": "suite_end", "suite": "Stt", "status": "FAIL", "elapsed": 0.001718, "ts": 1797804921.133421}
+{"event": "suite_end", "suite": "Tts & Stt", "status": "FAIL", "elapsed": 0.011995, "ts": 1797804921.133555}
+{"event": "close", "ts": 1797804921.140121}
