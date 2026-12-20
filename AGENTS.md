@@ -23,6 +23,9 @@ sign-off so provenance is clear.
 - **No issue, no work.** Every change requires a GitHub issue on
   `tkarcheski/robotframework-chat` (label `v2`). If none exists, stop and ask for one.
   Push back on any task that has no issue.
+- **One issue per review or push, not per thread.** A batch of review findings on a
+  single PR/push is ONE issue that lists all of them. Do not file a separate issue
+  for each review thread or comment.
 - **Branches and worktrees match the issue.** Work happens in a worktree per issue:
   `git worktree add ../rfc-issue-<N> -b issue-<N>-<slug> origin/v2.0.0-feature-dev`.
   Branch name must contain the issue number. Never work directly on `v2.0.0-feature-dev`.
@@ -49,6 +52,6 @@ uv sync
 pre-commit run --all-files
 ```
 
-Hooks: `pre-commit install --hook-type commit-msg --hook-type prepare-commit-msg`.
+Hooks: `pre-commit install --hook-type commit-msg --hook-type prepare-commit-msg --hook-type post-commit`.
 CI contract: see `CI.md`. Review checklist: see `REVIEW.md`. gh CLI usage: see `GH.md`.
 PR babysitter: see `skills/pr-babysitter/`.
