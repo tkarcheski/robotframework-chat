@@ -48,6 +48,6 @@ repos:
         name: upload pre-commit results to PR
         entry: .venv/bin/python scripts/upload_results.py
         language: system
-        stages: [post-commit]
+        stages: [manual]
         always_run: true
         verbose: true
