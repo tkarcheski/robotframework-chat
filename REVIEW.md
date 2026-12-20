@@ -26,8 +26,14 @@ Review checklist for changes to this repo. Every PR/commit is reviewed against t
 ## Commits
 
 - [ ] Conventional Commits format (`type(scope)?: subject`, ≤ 72 chars, no trailing period).
-- [ ] Atomic — one logical change per commit.
+- [ ] Atomic — one logical change per commit. Split anything that mixes concerns.
+- [ ] Body is present and written in simplified technical English: short sentences,
+      one idea per sentence, no jargon stacking. A reviewer should grasp the change
+      in one read.
+- [ ] If the body is missing or unclear, post a comment on the GitHub PR asking for a
+      clearer body (do not silently merge past it).
 - [ ] Commit body lists verified tests when suites were run (hook does this automatically).
+- [ ] No sign-off on unverified work; unverified work is marked `[wip]` (see AGENTS.md).
 
 ## Results
 
