@@ -19,6 +19,13 @@ repos:
       - id: debug-statements
   - repo: local
     hooks:
+      - id: commit-convention
+        name: conventional commit message
+        entry: scripts/check_commit_msg.py
+        language: system
+        stages: [commit-msg]
+  - repo: local
+    hooks:
       - id: robot-dryrun
         name: robot dry-run
         entry: .venv/bin/python -m robot --dryrun --output NONE --report NONE suites/audio/roundtrip.robot
