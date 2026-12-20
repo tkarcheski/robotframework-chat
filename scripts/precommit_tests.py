@@ -61,7 +61,9 @@ def main() -> int:
     suites = sorted(map_to_suites(files, matrix))
 
     verified = git_dir() / "V2_VERIFIED_TESTS"
+    stamp = git_dir() / "V2_VERIFIED_STAMP"
     verified.write_text("")
+    stamp.write_text("")
     if not suites:
         return 0
 
@@ -83,6 +85,10 @@ def main() -> int:
         return rc
 
     verified.write_text("\n".join(suites) + "\n")
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    stamp.write_text(head + "\n")
     print(f"[precommit] verified: {', '.join(suites)}")
     return 0
 
