@@ -54,8 +54,12 @@ query {
         reviewThreads(first: 50) {
           nodes {
             isResolved
-            comments(first: 1) {
-              nodes { body author { login } }
+            comments(first: 20) {
+              nodes {
+                databaseId
+                author { login }
+                body
+              }
             }
           }
         }
@@ -109,15 +113,21 @@ def main() -> int:
         decision = pr.get("reviewDecision") or "none"
         threads = pr.get("reviewThreads", {}).get("nodes", [])
         unresolved = [t for t in threads if not t["isResolved"]]
-        resolved_all = len(threads) > 0 and not unresolved
+        resolved_all = not unresolved
 
-        # Collect new (unseen) comments.
+        # Collect new (unseen) comments, including inline review-thread comments.
         new_comments = []
         for c in pr.get("comments", {}).get("nodes", []):
             cid = c["databaseId"]
             if cid not in seen:
                 new_comments.append(c)
                 new_comment_ids.append(cid)
+        for t in threads:
+            for c in t.get("comments", {}).get("nodes", []):
+                cid = c.get("databaseId")
+                if cid is not None and cid not in seen:
+                    new_comments.append(c)
+                    new_comment_ids.append(cid)
 
         approved = decision == "APPROVED"
         is_done = resolved_all and approved and not draft
