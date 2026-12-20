@@ -2,6 +2,7 @@
 
 Backends: Kokoro-82M (TTS), Parakeet TDT 0.6B v2 (STT).
 """
+
 from __future__ import annotations
 
 import base64
@@ -28,6 +29,7 @@ def _load_tts():
     global _tts
     if _tts is None:
         from mlx_audio.tts.utils import load_model
+
         _tts = load_model(TTS_MODEL)
     return _tts
 
@@ -36,6 +38,7 @@ def _load_stt():
     global _stt
     if _stt is None:
         from mlx_audio.stt import load_model
+
         _stt = load_model(STT_MODEL)
     return _stt
 

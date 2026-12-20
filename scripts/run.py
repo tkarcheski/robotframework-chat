@@ -6,6 +6,7 @@ Usage:
     python scripts/run.py --model qwen3-30b-a3b # run that model's suites
     python scripts/run.py all
 """
+
 from __future__ import annotations
 
 import argparse
@@ -17,12 +18,12 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from inject_audio import inject as inject_audio  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 SUITES = ROOT / "config" / "suites.yaml"
 LISTENER = ROOT / "listener" / "RecordListener.py"
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from inject_audio import inject as inject_audio
 
 
 def main() -> int:
@@ -45,9 +46,13 @@ def main() -> int:
         outdir = ROOT / "results" / f"{run_id}-{model}"
         env = dict(os.environ, V2_MODEL=model)
         cmd = [
-            sys.executable, "-m", "robot",
-            "--outputdir", str(outdir),
-            "--listener", f"{LISTENER}:{outdir}",
+            sys.executable,
+            "-m",
+            "robot",
+            "--outputdir",
+            str(outdir),
+            "--listener",
+            f"{LISTENER}:{outdir}",
             *suites,
         ]
         print(f"[run] {model}: {' '.join(suites)}")

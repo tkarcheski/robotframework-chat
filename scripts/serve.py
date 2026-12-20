@@ -4,10 +4,10 @@
 Usage:
     python scripts/serve.py --check
 """
+
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 import requests

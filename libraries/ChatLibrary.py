@@ -1,8 +1,7 @@
 """ChatLibrary — text interaction keywords over OpenAI-compatible endpoints."""
+
 from __future__ import annotations
 
-import json
-import os
 from pathlib import Path
 
 import requests
@@ -78,6 +77,4 @@ class ChatLibrary:
             resp = requests.get(f"{self._base_url}/models", timeout=5)
             resp.raise_for_status()
         except requests.RequestException as exc:
-            raise RuntimeError(
-                f"model server at {self._base_url} is not reachable: {exc}"
-            ) from exc
+            raise RuntimeError(f"model server at {self._base_url} is not reachable: {exc}") from exc

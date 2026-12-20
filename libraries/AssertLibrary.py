@@ -1,4 +1,5 @@
 """AssertLibrary — pass/fail keywords for model outputs."""
+
 from __future__ import annotations
 
 import re
@@ -43,9 +44,9 @@ class AssertLibrary:
     def latency_below(self, measured, limit):
         """measured and limit may be numbers (seconds) or strings like '1.5s' / '800ms'."""
         m = self._seconds(measured)
-        l = self._seconds(limit)
-        if m > l:
-            raise AssertionError(f"latency {m:.3f}s exceeds {l:.3f}s")
+        lim = self._seconds(limit)
+        if m > lim:
+            raise AssertionError(f"latency {m:.3f}s exceeds {lim:.3f}s")
 
     @keyword("Pass")
     def pass_(self):
@@ -54,7 +55,7 @@ class AssertLibrary:
 
     @staticmethod
     def _seconds(value) -> float:
-        if isinstance(value, (int, float)):
+        if isinstance(value, int | float):
             return float(value)
         s = str(value).strip().lower()
         if s.endswith("ms"):
