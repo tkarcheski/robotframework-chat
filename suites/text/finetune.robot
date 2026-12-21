@@ -1,5 +1,5 @@
 *** Settings ***
-Documentation     Validate the fine-tuning pipeline config (issue #728).
+Documentation     Validate the fine-tuning pipeline config.
 ...               Dry-run compatible: no model server, no GPU, no training.
 Library           Collections
 Library           OperatingSystem
@@ -26,7 +26,7 @@ Finetune Config References Registered Base Model
     ${cfg}=    Evaluate    __import__('yaml').safe_load(open(r'''${FINETUNE_CFG}'''))    yaml
     ${models}=    Evaluate    __import__('yaml').safe_load(open(r'''${MODELS_YAML}'''))    yaml
     Dictionary Should Contain Key    ${models}[models]    ${cfg}[base_model]
-    ${server}=    Evaluate    __import__('yaml').safe_load(open(r'''${FINETUNE_CFG}''')).get('server') or 'vllm'    yaml
+    ${server}=    Evaluate    __import__('yaml').safe_load(open(r'''${FINETUNE_CFG}''')).get('server') or 'ollama'    yaml
     Dictionary Should Contain Key    ${models}[servers]    ${server}
 
 Pipeline Dry Run Passes
