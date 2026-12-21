@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [v2.0.0-feature-dev]
+  pull_request:
+    branches: [v2.0.0-feature-dev]
+
+jobs:
+  ci:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Pre-commit (all hooks, all files)
+        run: uvx pre-commit run --all-files --show-diff-on-failure
+
+      - name: Validate commit messages
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          if ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            base=""
+          fi
+          if [ -n "$base" ] && git merge-base --is-ancestor "$base" HEAD; then
+            commits="$(git rev-list "$base"..HEAD)"
+          else
+            commits="$(git rev-parse HEAD)"
+          fi
+          for sha in $commits; do
+            git log -1 --format=%B "$sha" > "$RUNNER_TEMP/commit-msg.txt"
+            uv run python scripts/check_commit_msg.py "$RUNNER_TEMP/commit-msg.txt"
+          done
