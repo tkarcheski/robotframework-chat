@@ -58,17 +58,18 @@ gh issue comment 731 --body "..."
 gh issue close 731 --comment "Merged in #732."
 ```
 
-## Releases and artifacts (pre-commit upload target)
+## Artifacts (pre-commit upload target)
+
+The post-push hook (`scripts/upload_results.py`) commits `results/precommit/`
+artifacts into `results/<sha>/` on the branch, pushes, and posts a PR comment
+with a link to `log.html`. No releases or tags are created.
 
 ```bash
-# List releases (the upload hook creates per-branch tags like precommit-<branch>-<sha>)
-gh release list --limit 10
+# View the artifacts committed for a run
+gh api repos/tkarcheski/robotframework-chat/contents/results/<sha>
 
-# View assets on a release
-gh release view precommit-issue-731-upload-results-558424c
-
-# Upload an asset to a release
-gh release upload <tag> results/<run>/log.html --clobber
+# View the PR comment the hook posted
+gh pr view 732 --json comments --jq '.comments[-1].body'
 ```
 
 ## Repo and CI
@@ -76,10 +77,7 @@ gh release upload <tag> results/<run>/log.html --clobber
 ```bash
 # Repo info
 gh repo view tkarcheski/robotframework-chat
-
-# Workflow runs for a branch
-gh run list --branch issue-731-upload-results --limit 5
-
-# Watch the latest run
-gh run watch
 ```
+
+Aspirational (workflows not yet in place): `gh run list --branch <branch>` and
+`gh run watch` once CI workflows exist.

@@ -43,6 +43,9 @@ sign-off so provenance is clear.
 - Atomic commits; Conventional Commits enforced by `scripts/check_commit_msg.py`.
 - `results/` is committed evidence; `artifacts/` is gitignored.
 - Env: `uv` + `.venv` (Python 3.13). Torch pinned `<2.10` — do not unpin.
+- **Use sub-agents for non-important work.** Post-merge cleanup, tool calls, self-checks,
+  dead-code scans, and doc reviews go to sub-agents. Keeps the main thread clean and
+  context small. Track work in todo lists.
 
 ## Commands
 
@@ -52,6 +55,7 @@ uv sync
 pre-commit run --all-files
 ```
 
-Hooks: `pre-commit install --hook-type commit-msg --hook-type prepare-commit-msg --hook-type post-commit`.
+Hooks: `pre-commit install --hook-type pre-commit --hook-type commit-msg --hook-type prepare-commit-msg`.
 CI contract: see `CI.md`. Review checklist: see `REVIEW.md`. gh CLI usage: see `GH.md`.
 PR babysitter: see `skills/pr-babysitter/`.
+Swarm backlog: see `skills/swarm-backlog/`.

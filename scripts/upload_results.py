@@ -113,6 +113,8 @@ def comment(pr_number: int, sha: str, path: str | None) -> None:
     lines = [f"Pre-commit test results for `{sha[:8]}`."]
     if path:
         lines.append(f"Artifacts committed to `{path}/` (log.html, report.html, output.xml, listener.jsonl).")
+        log_url = f"https://github.com/{repo_slug()}/blob/{current_branch()}/{path}/log.html"
+        lines.append(f"[View log.html]({log_url})")
     else:
         lines.append("No results/precommit/ artifacts found — run `pre-commit run robot-tests` first.")
     body = "\n".join(lines)
