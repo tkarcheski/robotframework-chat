@@ -26,7 +26,7 @@ MODEL_CONFIG = ROOT / "config" / "models.yaml"
 
 def _host_info() -> dict:
     ram = None
-    with contextlib.suppress(OSError, ValueError):
+    with contextlib.suppress(AttributeError, OSError, ValueError):
         ram = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
     return {
         "os": platform.system(),
