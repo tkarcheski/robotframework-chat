@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results" / "precommit"
 ARTIFACTS = ["log.html", "report.html", "output.xml", "listener.jsonl"]
+KEEP_RUNS = 3
 
 
 def run(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -59,6 +60,24 @@ def repo_slug() -> str:
     return url.removesuffix(".git")
 
 
+def prune_old_runs(keep: int = KEEP_RUNS) -> None:
+    """Remove the oldest results/<run>/ dirs, keeping only the newest `keep`.
+
+    Run dirs are named by commit sha (8 hex chars) or timestamp. We sort by
+    directory name and drop everything older than the newest `keep` entries.
+    """
+    results_root = ROOT / "results"
+    if not results_root.exists():
+        return
+    run_dirs = sorted(
+        (d for d in results_root.iterdir() if d.is_dir() and d.name != "precommit"),
+        key=lambda d: d.name,
+    )
+    for old in run_dirs[:-keep] if keep > 0 else run_dirs:
+        run("git", "rm", "-r", "--quiet", str(old.relative_to(ROOT)), check=False)
+        print(f"[post-push] pruned old run: {old.name}")
+
+
 def commit_artifacts(sha: str) -> str | None:
     """Copy results/precommit/ artifacts into results/<sha>/ and commit+push.
 
@@ -73,6 +92,7 @@ def commit_artifacts(sha: str) -> str | None:
     for path in files:
         (dest / path.name).write_bytes(path.read_bytes())
     run("git", "add", str(dest.relative_to(ROOT)))
+    prune_old_runs()
     committed = run(
         "git",
         "commit",
