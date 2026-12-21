@@ -88,7 +88,7 @@ Every 10 merged PRs, run the evidence-gathering step below and update this file.
       comparison in checkers misses variants. Found in PR 703.
 - [ ] Documented make invocations must actually run. `make robot -- --include` fails because
       `--` is not a valid separator for options after targets. Found in PR 703.
-- [ ] Docs that reference executables must include the installation step. CLUSTER_SETUP.md
-      enabled an Unsloth service without documenting how to install Unsloth. Found in PR 720.
+- [ ] Docs that reference executables must include the installation step. A setup guide
+      enabled a service without documenting how to install it. Found in PR 720.
 - [ ] Shell commands in docs must load the environment they depend on. `.env` is not exported
       to the invoking shell; `psql` with an empty `DATABASE_URL` connects to local defaults. Found in PR 720.
