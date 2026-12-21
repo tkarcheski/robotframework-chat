@@ -20,7 +20,7 @@ _PATTERNS = (
     (
         re.compile(
             r"(?i)\b(api[_-]?key|access[_-]?token|auth[_-]?token|token|secret|password|passwd|pwd)"
-            r"\b([\"']?\s*[:=]\s*[\"']?)[^\s\"',;}]{4,}"
+            r"\b([\"']?\s*[:=]\s*)(\"[^\"]*\"|'[^']*'|[^\s\"',;}]{4,})"
         ),
         rf"\1\2{REDACTED}",
     ),

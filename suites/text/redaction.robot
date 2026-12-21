@@ -25,6 +25,13 @@ Password Assignment Is Redacted
     Should Not Contain    ${out}    hunter2FAKE
     Should Contain    ${out}    [REDACTED]
 
+Quoted Password With Spaces Is Fully Redacted
+    [Tags]    text    redaction
+    ${out}=    Redact Text    password="hunter 2 FAKE" for the db
+    Should Not Contain    ${out}    hunter
+    Should Not Contain    ${out}    FAKE
+    Should Contain    ${out}    [REDACTED]
+
 Bearer Token Is Redacted
     [Tags]    text    redaction
     ${out}=    Redact Text    Authorization: Bearer FAKETOKEN1234567890abcdef
