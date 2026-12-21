@@ -1,6 +1,8 @@
+.venv
 .venv/
 __pycache__/
 *.pyc
 .DS_Store
 artifacts/
 results/local/
+results/precommit/

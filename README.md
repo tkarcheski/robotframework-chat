@@ -1,30 +1,10 @@
-# robotframework-chat-v2
+# robotframework-chat
 
-Robot Framework test harness for models that accept text — and optionally audio, video, and realtime voice.
+Robot Framework harness for verifying AI models — text and audio.
 
-## Layout
-
-- `config/` — models, suites matrix, prompt sets
-- `libraries/` — Chat, Audio, Voice, Assert keyword libraries
-- `listener/` — result recorder (JSONL now, Postgres later)
-- `resources/` — shared Robot resources
-- `suites/` — text, audio, voice, video suites
-- `results/` — committed run records (summaries, output.xml, logs)
-- `artifacts/` — media, transcripts, trajectories (gitignored)
-- `scripts/` — run and serve helpers
-
-## Quickstart
+See `AGENTS.md` for requirements and rules.
 
 ```bash
 uv sync
-uv run python scripts/serve.py --check      # verify model server endpoints
-uv run python scripts/run.py text           # run the text suite
-```
-
-## Run manually
-
-```bash
-uv run robot --outputdir results/local \
-  --listener listener/RecordListener.py \
-  suites/text/smoke.robot
+.venv/bin/python scripts/run.py audio --model local-audio
 ```

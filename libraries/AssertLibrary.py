@@ -39,27 +39,3 @@ class AssertLibrary:
         wer = _levenshtein(ref, hyp) / max(len(ref), 1)
         if wer > limit:
             raise AssertionError(f"WER {wer:.3f} exceeds {limit}: {actual!r}")
-
-    @keyword("Latency Below")
-    def latency_below(self, measured, limit):
-        """measured and limit may be numbers (seconds) or strings like '1.5s' / '800ms'."""
-        m = self._seconds(measured)
-        lim = self._seconds(limit)
-        if m > lim:
-            raise AssertionError(f"latency {m:.3f}s exceeds {lim:.3f}s")
-
-    @keyword("Pass")
-    def pass_(self):
-        """Explicit pass point."""
-        return None
-
-    @staticmethod
-    def _seconds(value) -> float:
-        if isinstance(value, int | float):
-            return float(value)
-        s = str(value).strip().lower()
-        if s.endswith("ms"):
-            return float(s[:-2]) / 1000.0
-        if s.endswith("s"):
-            return float(s[:-1])
-        return float(s)
