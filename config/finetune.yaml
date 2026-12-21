@@ -1,0 +1,22 @@
+# Fine-tuning pipeline configuration — consumed by scripts/finetune.py.
+#
+#   python scripts/finetune.py --dry-run   # validate only, no training, no writes
+#   python scripts/finetune.py             # train, register, record evidence
+#
+# base_model must be a key in config/models.yaml. The dataset is a JSONL file
+# with a "text" column. On a real run the output model is registered in
+# config/models.yaml under `server` and the run is recorded in
+# results/<run_id>-finetune/. Set `hf_model` to override the Hugging Face repo
+# used for training (defaults to the base model's `name` in models.yaml).
+
+base_model: qwen3-30b-a3b
+dataset: data/instruct-sample.jsonl
+output: qwen3-30b-a3b-ft
+server: vllm
+
+hyperparams:
+  epochs: 1
+  batch_size: 2
+  learning_rate: 0.0002
+  lora_rank: 16
+  max_seq_length: 2048
