@@ -7,3 +7,5 @@ matrix:
     - suites/text/smoke.robot
   qwen3-32b:
     - suites/text/smoke.robot
+  qwen3.6-27b-mm:
+    - suites/text/video.robot
