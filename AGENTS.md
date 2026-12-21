@@ -46,6 +46,9 @@ sign-off so provenance is clear.
 - **Use sub-agents for non-important work.** Post-merge cleanup, tool calls, self-checks,
   dead-code scans, and doc reviews go to sub-agents. Keeps the main thread clean and
   context small. Track work in todo lists.
+- **Sub-agents are worktree-isolated.** Every sub-agent works only inside its assigned
+  worktree (`../rfc-issue-<N>`). Never in the main worktree or another issue's worktree.
+  Feature sub-agents do not touch shared docs. See `skills/swarm-backlog/`.
 
 ## Commands
 

@@ -25,7 +25,8 @@ Every 10 merged PRs, run the evidence-gathering step below and update this file.
 
 - [ ] No placeholders, `NotImplementedError` stubs, fake data, or dead code.
 - [ ] Every committed file is reachable from a suite, script, or config that runs.
-- [ ] No unused keywords, imports, or functions. Use a sub-agent to scan for dead code.
+- [ ] No unused keywords, imports, or functions. Use a sub-agent to scan for dead code
+      (the sub-agent runs in its own worktree, never the main one).
 - [ ] No new dependencies without justification; `torch<2.10` pin preserved.
 - [ ] Python passes `ruff` and `ruff-format` (run `pre-commit run --all-files`).
 

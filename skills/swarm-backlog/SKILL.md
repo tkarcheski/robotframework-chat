@@ -40,6 +40,14 @@ For each item, spawn a sub-agent with:
 Each sub-agent closes exactly one issue or PR. Do not batch multiple issues
 into one sub-agent.
 
+**Worktree isolation is mandatory.** Every sub-agent prompt must include:
+- Work ONLY inside your assigned worktree (`/Users/mini2/rfc-issue-<N>`).
+- Never run git commands in the main worktree or another issue's worktree.
+- Never touch shared docs (AGENTS.md, REVIEW.md, CI.md, GH.md) — doc changes
+  belong on the de-slop branch, not feature branches.
+- Branch from `origin/v2.0.0-feature-dev`; base PRs on the same branch.
+- If the worktree already exists, reuse it; do not re-create or reset it.
+
 ### 3. Check in
 
 After dispatching, report to the user:
@@ -63,6 +71,8 @@ Use a todo list to track dispatch state:
 
 - One sub-agent per issue. No batching.
 - Sub-agents follow AGENTS.md rules (identity, sign-offs, atomic commits).
+- Every sub-agent works in its own git worktree. No sub-agent ever operates
+  outside its assigned worktree. This prevents cross-branch conflicts.
 - Main agent stays lean: survey, dispatch, track, check in. No heavy lifting.
 - If a sub-agent fails or stalls, report to user before retrying.
 - Post-merge cleanup (worktree remove, branch delete, issue close) goes to a
