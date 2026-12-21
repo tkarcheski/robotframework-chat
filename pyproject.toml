@@ -5,6 +5,7 @@ description = "Robot Framework test harness for verifying text and audio models"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "robotframework>=7.0",
+    "robotframework-pabot>=5",
     "requests>=2.31",
     "pyyaml>=6.0",
     "mlx-audio>=0.6.12",

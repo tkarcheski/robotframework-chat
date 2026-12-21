@@ -5,6 +5,8 @@ Usage:
     python scripts/run.py text                  # run text suites for all models
     python scripts/run.py --model qwen3-30b-a3b # run that model's suites
     python scripts/run.py all
+    python scripts/run.py --parallel            # run via pabot, 4 workers
+    python scripts/run.py --parallel --processes 8
 """
 
 from __future__ import annotations
@@ -30,6 +32,17 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("target", nargs="?", default="text", help="text|audio|all")
     parser.add_argument("--model", default=None, help="run only this model")
+    parser.add_argument(
+        "--parallel",
+        action="store_true",
+        help="run via pabot with parallel workers instead of robot",
+    )
+    parser.add_argument(
+        "--processes",
+        type=int,
+        default=4,
+        help="number of pabot workers (default: 4, used with --parallel)",
+    )
     args = parser.parse_args()
 
     matrix = yaml.safe_load(SUITES.read_text())["matrix"]
@@ -45,17 +58,33 @@ def main() -> int:
             continue
         outdir = ROOT / "results" / f"{run_id}-{model}"
         env = dict(os.environ, V2_MODEL=model)
-        cmd = [
-            sys.executable,
-            "-m",
-            "robot",
-            "--outputdir",
-            str(outdir),
-            "--listener",
-            f"{LISTENER}:{outdir}",
-            *suites,
-        ]
-        print(f"[run] {model}: {' '.join(suites)}")
+        if args.parallel:
+            # pabot spawns `robot` from PATH; ensure the active venv's bin dir is found
+            bindir = str(Path(sys.executable).parent)
+            env["PATH"] = f"{bindir}{os.pathsep}{env.get('PATH', '')}"
+            cmd = [
+                str(Path(sys.executable).parent / "pabot"),
+                "--processes",
+                str(args.processes),
+                "--outputdir",
+                str(outdir),
+                "--listener",
+                f"{LISTENER}:{outdir}",
+                *suites,
+            ]
+        else:
+            cmd = [
+                sys.executable,
+                "-m",
+                "robot",
+                "--outputdir",
+                str(outdir),
+                "--listener",
+                f"{LISTENER}:{outdir}",
+                *suites,
+            ]
+        mode = f"pabot x{args.processes}" if args.parallel else "robot"
+        print(f"[run] {model} ({mode}): {' '.join(suites)}")
         rc = subprocess.run(cmd, cwd=ROOT, env=env).returncode or rc
         inject_audio(outdir / "log.html")
         inject_audio(outdir / "report.html")
