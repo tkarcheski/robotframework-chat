@@ -110,7 +110,7 @@ def _extract_frames(video: Path, max_frames: int) -> list[Path]:
             "-q:v",
             "3",
             "-vf",
-            "scale=min(1280,iw):-2",
+            "scale=min(1280\\,iw):-2",
             str(out),
         ]
         try:
