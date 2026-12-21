@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import requests
 import yaml
+from redact import redact_text
+from robot.api import logger
 from robot.api.deco import keyword, library
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,6 +66,7 @@ class ChatLibrary:
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
+        logger.info(f"chat request: {redact_text(json.dumps(payload))}")
         resp = requests.post(
             f"{self._base_url}/chat/completions",
             json=payload,
@@ -77,4 +81,5 @@ class ChatLibrary:
             resp = requests.get(f"{self._base_url}/models", timeout=5)
             resp.raise_for_status()
         except requests.RequestException as exc:
-            raise RuntimeError(f"model server at {self._base_url} is not reachable: {exc}") from exc
+            message = f"model server at {self._base_url} is not reachable: {exc}"
+            raise RuntimeError(redact_text(message)) from exc

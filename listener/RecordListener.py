@@ -7,8 +7,15 @@ Usage:
 from __future__ import annotations
 
 import json
+import sys
 import time
 from pathlib import Path
+
+_LIBRARIES = str(Path(__file__).resolve().parent.parent / "libraries")
+if _LIBRARIES not in sys.path:
+    sys.path.insert(0, _LIBRARIES)
+
+from redact import redact_obj  # noqa: E402
 
 
 class RecordListener:
@@ -24,7 +31,7 @@ class RecordListener:
 
     def _write(self, record: dict):
         record["ts"] = time.time()
-        self._file.write(json.dumps(record) + "\n")
+        self._file.write(json.dumps(redact_obj(record)) + "\n")
         self._file.flush()
 
     def start_suite(self, data, result):
