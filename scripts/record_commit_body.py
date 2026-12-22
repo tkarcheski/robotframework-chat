@@ -7,10 +7,22 @@ and appends a "Verified tests:" section to the commit message.
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
-VERIFIED_FILE = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(".git/V2_VERIFIED_TESTS")
+
+def _default_verified_file() -> Path:
+    git_dir = subprocess.run(
+        ["git", "rev-parse", "--absolute-git-dir"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    return Path(git_dir) / "V2_VERIFIED_TESTS"
+
+
+VERIFIED_FILE = Path(sys.argv[2]) if len(sys.argv) > 2 else _default_verified_file()
 MSG_FILE = Path(sys.argv[1])
 
 

@@ -17,7 +17,15 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SUITES_YAML = ROOT / "config" / "suites.yaml"
 LISTENER = ROOT / "listener" / "RecordListener.py"
-VERIFIED_FILE = ROOT / ".git" / "V2_VERIFIED_TESTS"
+GIT_DIR = Path(
+    subprocess.run(
+        ["git", "rev-parse", "--absolute-git-dir"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+)
+VERIFIED_FILE = GIT_DIR / "V2_VERIFIED_TESTS"
 
 LIBRARY_TRIGGERS = {
     "libraries/AudioLibrary.py": "audio",
