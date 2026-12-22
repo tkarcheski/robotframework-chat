@@ -7,7 +7,7 @@ from pathlib import Path
 
 import requests
 import yaml
-from redact import redact_text
+from redact import redact_obj, redact_text
 from robot.api import logger
 from robot.api.deco import keyword, library
 
@@ -66,7 +66,7 @@ class ChatLibrary:
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
-        logger.info(f"chat request: {redact_text(json.dumps(payload))}")
+        logger.info(f"chat request: {json.dumps(redact_obj(payload))}")
         resp = requests.post(
             f"{self._base_url}/chat/completions",
             json=payload,

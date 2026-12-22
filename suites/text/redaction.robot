@@ -32,6 +32,15 @@ Quoted Password With Spaces Is Fully Redacted
     Should Not Contain    ${out}    FAKE
     Should Contain    ${out}    [REDACTED]
 
+Quoted Secret In Json Payload Is Fully Redacted
+    [Tags]    text    redaction
+    ${payload}=    Create Dictionary    model=test-model    content=connect with password="hunter 2 FAKE" now
+    ${redacted}=    Redact Record    ${payload}
+    ${serialized}=    Evaluate    json.dumps($redacted)    json
+    Should Not Contain    ${serialized}    hunter
+    Should Not Contain    ${serialized}    FAKE
+    Should Contain    ${serialized}    [REDACTED]
+
 Bearer Token Is Redacted
     [Tags]    text    redaction
     ${out}=    Redact Text    Authorization: Bearer FAKETOKEN1234567890abcdef
