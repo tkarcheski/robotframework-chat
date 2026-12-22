@@ -7,6 +7,7 @@ Usage:
     python scripts/run.py all
     python scripts/run.py --parallel            # run via pabot, 4 workers
     python scripts/run.py --parallel --processes 8
+    python scripts/run.py text --progress       # live progress preview on :8765
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from inject_audio import inject as inject_audio  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 SUITES = ROOT / "config" / "suites.yaml"
 LISTENER = ROOT / "listener" / "RecordListener.py"
+PROGRESS_LISTENER = ROOT / "listener" / "ProgressListener.py"
 
 
 def main() -> int:
@@ -43,7 +45,15 @@ def main() -> int:
         default=4,
         help="number of pabot workers (default: 4, used with --parallel)",
     )
+    parser.add_argument(
+        "--progress",
+        action="store_true",
+        help="serve a live progress preview at http://127.0.0.1:8765 (port via V2_PROGRESS_PORT)",
+    )
     args = parser.parse_args()
+
+    if args.progress and args.parallel:
+        parser.error("--progress cannot be combined with --parallel: pabot workers would collide on one port")
 
     matrix = yaml.safe_load(SUITES.read_text())["matrix"]
     models = [args.model] if args.model else list(matrix)
@@ -83,6 +93,8 @@ def main() -> int:
                 f"{LISTENER}:{outdir}",
                 *suites,
             ]
+        if args.progress:
+            cmd += ["--listener", str(PROGRESS_LISTENER)]
         mode = f"pabot x{args.processes}" if args.parallel else "robot"
         print(f"[run] {model} ({mode}): {' '.join(suites)}")
         rc = subprocess.run(cmd, cwd=ROOT, env=env).returncode or rc
