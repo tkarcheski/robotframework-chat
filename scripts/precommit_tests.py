@@ -17,15 +17,13 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SUITES_YAML = ROOT / "config" / "suites.yaml"
 LISTENER = ROOT / "listener" / "RecordListener.py"
-GIT_DIR = Path(
-    subprocess.run(
-        ["git", "rev-parse", "--absolute-git-dir"],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
-)
-VERIFIED_FILE = GIT_DIR / "V2_VERIFIED_TESTS"
+
+
+def git_dir() -> Path:
+    out = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=ROOT, capture_output=True, text=True, check=True)
+    path = Path(out.stdout.strip())
+    return path if path.is_absolute() else ROOT / path
+
 
 LIBRARY_TRIGGERS = {
     "libraries/AudioLibrary.py": "audio",
@@ -62,7 +60,10 @@ def main() -> int:
     matrix = yaml.safe_load(SUITES_YAML.read_text())["matrix"]
     suites = sorted(map_to_suites(files, matrix))
 
-    VERIFIED_FILE.write_text("")
+    verified = git_dir() / "V2_VERIFIED_TESTS"
+    stamp = git_dir() / "V2_VERIFIED_STAMP"
+    verified.write_text("")
+    stamp.write_text("")
     if not suites:
         return 0
 
@@ -83,7 +84,11 @@ def main() -> int:
         print("[precommit] suite(s) failed — commit blocked")
         return rc
 
-    VERIFIED_FILE.write_text("\n".join(suites) + "\n")
+    verified.write_text("\n".join(suites) + "\n")
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    stamp.write_text(head + "\n")
     print(f"[precommit] verified: {', '.join(suites)}")
     return 0
 

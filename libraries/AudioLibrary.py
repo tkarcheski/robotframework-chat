@@ -69,9 +69,6 @@ class AudioLibrary:
 
     def __init__(self):
         self.last_audio = None
-        self.last_transcript = None
-        self.last_duration = None
-        self.last_speak_latency = None
 
     @keyword("Speak")
     def speak(self, text: str, voice: str = "af_heart", lang_code: str = "a", speed: float = 1.0) -> str:
@@ -89,8 +86,6 @@ class AudioLibrary:
         _write_wav(path, audio, sample_rate)
         duration = len(audio) / sample_rate
         self.last_audio = str(path)
-        self.last_duration = duration
-        self.last_speak_latency = elapsed
         logger.info(_player_html(path, f"Speak · {text}", duration), html=True)
         logger.info(f"Wrote {path.name}: {duration:.2f}s in {elapsed:.2f}s")
         return str(path)
@@ -104,14 +99,5 @@ class AudioLibrary:
         model = _load_stt()
         result = model.generate(src)
         text = (getattr(result, "text", None) or str(result)).strip()
-        self.last_transcript = text
         logger.info(f"Transcript: {text}")
         return text
-
-    @keyword("Get Last Speak Latency")
-    def get_last_speak_latency(self) -> float:
-        return float(self.last_speak_latency or 0.0)
-
-    @keyword("Get Last Duration")
-    def get_last_duration(self) -> float:
-        return float(self.last_duration or 0.0)

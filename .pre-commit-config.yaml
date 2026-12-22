@@ -44,3 +44,10 @@ repos:
         entry: scripts/record_commit_body.py
         language: system
         stages: [prepare-commit-msg]
+      - id: upload-results
+        name: upload pre-commit results to PR
+        entry: .venv/bin/python scripts/upload_results.py
+        language: system
+        stages: [manual]
+        always_run: true
+        verbose: true

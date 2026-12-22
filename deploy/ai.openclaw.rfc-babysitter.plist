@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>ai.openclaw.rfc-babysitter</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/mini2/robotframework-chat-v2/scripts/run_babysitter.sh</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>900</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/Users/mini2/Library/Logs/rfc-pr-babysitter.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/mini2/Library/Logs/rfc-pr-babysitter.log</string>
+</dict>
+</plist>

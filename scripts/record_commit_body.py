@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Prepare-commit-msg hook: append verified test list to the commit body.
 
-Reads .git/V2_VERIFIED_TESTS (written by the robot-tests pre-commit hook)
-and appends a "Verified tests:" section to the commit message.
+Reads V2_VERIFIED_TESTS from the git dir (written by the robot-tests
+pre-commit hook) and appends a "Verified tests:" section to the message.
 """
 
 from __future__ import annotations
@@ -11,25 +11,20 @@ import subprocess
 import sys
 from pathlib import Path
 
-
-def _default_verified_file() -> Path:
-    git_dir = subprocess.run(
-        ["git", "rev-parse", "--absolute-git-dir"],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
-    return Path(git_dir) / "V2_VERIFIED_TESTS"
-
-
-VERIFIED_FILE = Path(sys.argv[2]) if len(sys.argv) > 2 else _default_verified_file()
 MSG_FILE = Path(sys.argv[1])
 
 
+def verified_file() -> Path:
+    out = subprocess.run(["git", "rev-parse", "--git-common-dir"], capture_output=True, text=True, check=True)
+    path = Path(out.stdout.strip())
+    return (path if path.is_absolute() else Path.cwd() / path) / "V2_VERIFIED_TESTS"
+
+
 def main() -> int:
-    if not VERIFIED_FILE.exists():
+    verified = verified_file()
+    if not verified.exists():
         return 0
-    suites = [line.strip() for line in VERIFIED_FILE.read_text().splitlines() if line.strip()]
+    suites = [line.strip() for line in verified.read_text().splitlines() if line.strip()]
     if not suites:
         return 0
 

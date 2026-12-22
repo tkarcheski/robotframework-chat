@@ -1,7 +1,7 @@
 [project]
 name = "robotframework-chat-v2"
 version = "0.1.0"
-description = "Robot Framework test harness for text, audio, video, and realtime voice models"
+description = "Robot Framework test harness for verifying text and audio models"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "robotframework>=7.0",
