@@ -58,6 +58,25 @@ def _require_multimodal(key: str, entry: dict):
         )
 
 
+def _served_models(resp: requests.Response) -> set[str]:
+    """Model names from a ``/models`` response: OpenAI-style ``data[].id``,
+    also tolerating the Ollama-native ``models[].name`` shape."""
+    try:
+        payload = resp.json()
+    except ValueError:
+        return set()
+    if not isinstance(payload, dict):
+        return set()
+    names: set[str] = set()
+    for item in payload.get("data") or []:
+        if isinstance(item, dict) and isinstance(item.get("id"), str):
+            names.add(item["id"])
+    for item in payload.get("models") or []:
+        if isinstance(item, dict) and isinstance(item.get("name"), str):
+            names.add(item["name"])
+    return names
+
+
 def _ffmpeg() -> str:
     exe = shutil.which("ffmpeg")
     if exe is None:
@@ -169,7 +188,7 @@ class VideoLibrary:
 
     @keyword("Video Input Ready")
     def video_input_ready(self, model: str | None = None, video: str | None = None) -> bool:
-        """True when all video-input prerequisites are met: model, server, ffmpeg, file."""
+        """True when all video-input prerequisites are met: model, server serving it, ffmpeg, file."""
         try:
             key, entry, server = _resolve_model(model)
             _require_multimodal(key, entry)
@@ -182,6 +201,13 @@ class VideoLibrary:
             resp.raise_for_status()
         except requests.RequestException as exc:
             logger.info(f"video input not ready: server at {base_url} unreachable: {exc}")
+            return False
+        served = _served_models(resp)
+        if entry["name"] not in served:
+            logger.info(
+                f"video input not ready: model {entry['name']} is not served at {base_url} "
+                f"(served: {', '.join(sorted(served)) or 'none'})"
+            )
             return False
         if shutil.which("ffmpeg") is None:
             logger.info(f"video input not ready: {FFMPEG_MISSING}")

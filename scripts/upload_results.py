@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Post-push hook: publish pre-commit test results to the branch's pull request.
 
-Commits the results/precommit/ artifacts (log.html, report.html, output.xml,
-listener.jsonl) into results/ on the branch, pushes, and posts a PR comment
-linking to them. No release and no gist is created; the artifacts live in the
-repo as committed evidence.
+Commits the results/precommit/<model>/ artifacts (log.html, report.html,
+output.xml, listener.jsonl) into results/<sha>/<model>/ on the branch, pushes,
+and posts a PR comment linking to them. No release and no gist is created;
+the artifacts live in the repo as committed evidence.
 """
 
 from __future__ import annotations
@@ -78,20 +78,29 @@ def prune_old_runs(keep: int = KEEP_RUNS) -> None:
         print(f"[post-push] pruned old run: {old.name}")
 
 
-def commit_artifacts(sha: str) -> str | None:
-    """Copy results/precommit/ artifacts into results/<sha>/ and commit+push.
+def commit_artifacts(sha: str) -> list[str] | None:
+    """Copy results/precommit/<model>/ artifacts into results/<sha>/<model>/ and commit+push.
 
-    Returns the relative path of the committed artifacts, or None if there was
+    Returns the list of committed model directories, or None if there was
     nothing to commit.
     """
-    files = [RESULTS / name for name in ARTIFACTS if (RESULTS / name).exists()]
-    if not files:
+    dest_root = ROOT / "results" / sha[:8]
+    models: list[str] = []
+    if RESULTS.is_dir():
+        for model_dir in sorted(d for d in RESULTS.iterdir() if d.is_dir()):
+            copied = False
+            for name in ARTIFACTS:
+                src = model_dir / name
+                if src.exists():
+                    dest = dest_root / model_dir.name
+                    dest.mkdir(parents=True, exist_ok=True)
+                    (dest / name).write_bytes(src.read_bytes())
+                    copied = True
+            if copied:
+                models.append(model_dir.name)
+    if not models:
         return None
-    dest = ROOT / "results" / sha[:8]
-    dest.mkdir(parents=True, exist_ok=True)
-    for path in files:
-        (dest / path.name).write_bytes(path.read_bytes())
-    run("git", "add", str(dest.relative_to(ROOT)))
+    run("git", "add", str(dest_root.relative_to(ROOT)))
     prune_old_runs()
     committed = run(
         "git",
@@ -106,15 +115,16 @@ def commit_artifacts(sha: str) -> str | None:
     pushed = run("git", "push", check=False)
     if pushed.returncode != 0:
         print(f"[post-push] push failed: {pushed.stderr.strip()}")
-    return str(dest.relative_to(ROOT))
+    return models
 
 
-def comment(pr_number: int, sha: str, path: str | None) -> None:
+def comment(pr_number: int, sha: str, models: list[str] | None) -> None:
     lines = [f"Pre-commit test results for `{sha[:8]}`."]
-    if path:
-        lines.append(f"Artifacts committed to `{path}/` (log.html, report.html, output.xml, listener.jsonl).")
-        log_url = f"https://github.com/{repo_slug()}/blob/{current_branch()}/{path}/log.html"
-        lines.append(f"[View log.html]({log_url})")
+    if models:
+        lines.append(f"Artifacts committed to `results/{sha[:8]}/` (one subdirectory per model).")
+        for model in models:
+            log_url = f"https://github.com/{repo_slug()}/blob/{current_branch()}/results/{sha[:8]}/{model}/log.html"
+            lines.append(f"[{model}: log.html]({log_url})")
     else:
         lines.append("No results/precommit/ artifacts found — run `pre-commit run robot-tests` first.")
     body = "\n".join(lines)
@@ -131,8 +141,8 @@ def main() -> int:
     if not stamp_matches(sha):
         print("[post-push] no test run recorded for this commit — skipping upload")
         return 0
-    path = commit_artifacts(sha)
-    comment(pr["number"], sha, path)
+    models = commit_artifacts(sha)
+    comment(pr["number"], sha, models)
     print(f"[post-push] published results to PR #{pr['number']}")
     return 0
 

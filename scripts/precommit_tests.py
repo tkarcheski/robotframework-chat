@@ -78,15 +78,16 @@ def main() -> int:
     for s in suites:
         by_model.setdefault(models.get(s, "local-audio"), []).append(s)
     for model, group in by_model.items():
+        out_dir = ROOT / "results" / "precommit" / model
         env = dict(os.environ, V2_MODEL=model)
         cmd = [
             str(ROOT / ".venv" / "bin" / "python"),
             "-m",
             "robot",
             "--outputdir",
-            str(ROOT / "results" / "precommit"),
+            str(out_dir),
             "--listener",
-            f"{LISTENER}:{ROOT / 'results' / 'precommit'}",
+            f"{LISTENER}:{out_dir}",
             *group,
         ]
         rc = subprocess.run(cmd, cwd=ROOT, env=env).returncode
