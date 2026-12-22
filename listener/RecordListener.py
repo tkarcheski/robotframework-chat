@@ -14,6 +14,7 @@ import contextlib
 import json
 import os
 import platform
+import sys
 import time
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
@@ -91,6 +92,7 @@ def _ollama_quantization(origin: str, model_name: str | None) -> str | None:
         return (resp.json().get("details") or {}).get("quantization_level")
     except (requests.RequestException, ValueError):
         return None
+
 
 _LIBRARIES = str(Path(__file__).resolve().parent.parent / "libraries")
 if _LIBRARIES not in sys.path:
