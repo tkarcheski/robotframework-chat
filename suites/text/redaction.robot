@@ -41,6 +41,19 @@ Quoted Secret In Json Payload Is Fully Redacted
     Should Not Contain    ${serialized}    FAKE
     Should Contain    ${serialized}    [REDACTED]
 
+Escaped Quote Inside Quoted Password Is Fully Redacted
+    [Tags]    text    redaction
+    ${out}=    Redact Text    password="hunter \\"2 FAKE\\"" for the db
+    Should Not Contain    ${out}    hunter
+    Should Not Contain    ${out}    FAKE
+    Should Contain    ${out}    [REDACTED]
+
+Short Unquoted Secret Is Redacted
+    [Tags]    text    redaction
+    ${out}=    Redact Text    password=x9 for the db
+    Should Not Contain    ${out}    x9
+    Should Contain    ${out}    [REDACTED]
+
 Bearer Token Is Redacted
     [Tags]    text    redaction
     ${out}=    Redact Text    Authorization: Bearer FAKETOKEN1234567890abcdef
