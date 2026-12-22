@@ -16,6 +16,7 @@ import os
 import platform
 import time
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 import requests
 import yaml
@@ -36,6 +37,17 @@ def _host_info() -> dict:
         "cpus": os.cpu_count(),
         "ram_bytes": ram,
     }
+
+
+def _redact_url(url: str | None) -> str | None:
+    """Strip userinfo and query string so credentials never reach evidence."""
+    if not url:
+        return url
+    parts = urlsplit(url)
+    netloc = parts.netloc.rsplit("@", 1)[-1]
+    if netloc == parts.netloc and not parts.query:
+        return url
+    return urlunsplit((parts.scheme, netloc, parts.path, "", parts.fragment))
 
 
 def _model_info(model_key: str | None) -> dict:
@@ -105,6 +117,7 @@ class RecordListener:
             origin = _ollama_origin(model["base_url"])
             model["quantization"] = _ollama_quantization(origin, model["name"])
             meta["ollama"] = {"version": _ollama_version(origin)}
+        model["base_url"] = _redact_url(model["base_url"])
         return meta
 
     def start_suite(self, data, result):
