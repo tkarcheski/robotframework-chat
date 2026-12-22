@@ -32,6 +32,11 @@ LIBRARY_TRIGGERS = {
     "resources/stt.resource": "audio",
 }
 
+# Files that must run one specific suite, not a whole matrix group.
+DIRECT_SUITE_TRIGGERS = {
+    "libraries/redact.py": "suites/text/redaction.robot",
+}
+
 
 def staged_files() -> list[str]:
     out = subprocess.run(
@@ -49,6 +54,8 @@ def map_to_suites(files: list[str], matrix: dict) -> set[str]:
     for f in files:
         if f.startswith("suites/") and f.endswith(".robot"):
             suites.add(f)
+        elif f in DIRECT_SUITE_TRIGGERS:
+            suites.add(DIRECT_SUITE_TRIGGERS[f])
         elif f in LIBRARY_TRIGGERS:
             target = LIBRARY_TRIGGERS[f]
             suites |= {s for s in all_suites if f"/{target}/" in s}
