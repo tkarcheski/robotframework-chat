@@ -39,6 +39,13 @@ State (seen comment ids) lives in the repo's git common dir at
 script resolves the git dir via `git rev-parse --git-common-dir`, so it works
 from any worktree.
 
+## Loop cadence
+
+Babysit in a loop — keep checking for updates. Sleep between iterations:
+
+- 15 minutes after the first iteration if more than one PR is open.
+- 60 minutes after the second iteration if more than one PR is open.
+
 ## Schedule it as a cron job
 
 The repo has no bundled scheduler; wire it to whatever runs on this host.
