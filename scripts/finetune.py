@@ -2,8 +2,12 @@
 """Fine-tune a model with Unsloth and register it in the harness.
 
 Pipeline: validate config -> train LoRA adapter (Unsloth) -> save under
-artifacts/ -> register in config/models.yaml -> record evidence in
-results/<run_id>-finetune/.
+artifacts/ -> verify the output model is served -> register in
+config/models.yaml -> record evidence in results/<run_id>-finetune/.
+
+Unsloth does the training; the configured server serves the fine-tuned
+model. A run is only recorded as ok when the dataset file exists and the
+served model could be verified.
 
 Usage:
     python scripts/finetune.py --dry-run                # validate config only
@@ -12,7 +16,8 @@ Usage:
 
 Unsloth is not a project dependency (it pins its own torch). Install it into
 the venv before a real run:  uv pip install unsloth
-The dataset is a JSONL file with a "text" column.
+The dataset is a JSONL file with a "text" column. It must exist for a real
+run; its sha256 is recorded for provenance.
 """
 
 from __future__ import annotations
@@ -24,6 +29,7 @@ import re
 import time
 from pathlib import Path
 
+import requests
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -167,6 +173,25 @@ def train(cfg: dict) -> Path:
     return model_dir
 
 
+def verify_model(cfg: dict) -> None:
+    server = load_models()["servers"][cfg["server"]]
+    base_url = server["base_url"].rstrip("/")
+    name = cfg["output"]
+    try:
+        resp = requests.get(f"{base_url}/models", timeout=5)
+        resp.raise_for_status()
+    except requests.RequestException as exc:
+        raise RuntimeError(f"server '{cfg['server']}' at {base_url} is not reachable: {exc}") from exc
+    ids = [m.get("id", "") for m in resp.json().get("data", [])]
+    if not any(i == name or i.split(":")[0] == name for i in ids):
+        raise RuntimeError(
+            f"output model '{name}' is not served by '{cfg['server']}' — "
+            f"serve the fine-tuned model first (e.g. vllm serve with "
+            f"--enable-lora --lora-modules {name}=<adapter dir>), then re-run"
+        )
+    print(f"[finetune] verified '{name}' is served by '{cfg['server']}'")
+
+
 def register(cfg: dict) -> None:
     registered = load_models().get("models", {})
     if cfg["output"] in registered:
@@ -236,11 +261,14 @@ def main() -> int:
     run_id = time.strftime("%Y%m%d-%H%M%S")
     started = time.strftime("%Y-%m-%dT%H:%M:%S")
     print(f"[finetune] run {run_id}: {cfg['base_model']} -> {cfg['output']}")
+    data = dataset_path(cfg)
+    if not data.exists():
+        record_evidence(cfg, run_id, "failed", started, error=f"dataset file not found: {data}")
+        print(f"[finetune] FAILED: dataset file not found: {data}")
+        return 1
     try:
-        data = dataset_path(cfg)
-        if not data.exists():
-            raise FileNotFoundError(f"dataset not found: {data}")
         model_dir = train(cfg)
+        verify_model(cfg)
         register(cfg)
     except Exception as exc:
         record_evidence(cfg, run_id, "failed", started, error=str(exc))
