@@ -9,9 +9,11 @@
 # results/<run_id>-finetune/.
 #
 # base_model must be a key in config/models.yaml. The dataset is a JSONL file
-# with a "text" column (recorded for provenance). Set `hf_model` to override
-# the model identifier recorded in the evidence (defaults to the base model's
-# `name` in models.yaml).
+# with a "text" column; it must exist for a real run and its sha256 is
+# recorded for provenance. The output model must already be served by `server`
+# (e.g. created via `ollama create`/`ollama cp`) — the pipeline verifies this
+# before registering. Set `hf_model` to override the model identifier recorded
+# in the evidence (defaults to the base model's `name` in models.yaml).
 
 base_model: qwen3-30b-a3b
 dataset: data/instruct-sample.jsonl

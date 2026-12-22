@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
 """Validate and register a fine-tuned model in the harness.
 
-Pipeline: validate config -> register the output model in config/models.yaml
-under the ollama server -> record evidence in results/<run_id>-finetune/.
+Pipeline: validate config -> verify the output model is served by the server
+-> register the output model in config/models.yaml -> record evidence in
+results/<run_id>-finetune/.
 
 v2 is ollama-only (inference); training/fine-tuning backends are out of scope.
 This pipeline integrates models that have been fine-tuned elsewhere. It
-validates the configuration, registers the output model, and records a
-reproducible evidence record.
+validates the configuration, verifies the output model is actually served by
+the configured server, registers it, and records a reproducible evidence
+record. A run is only recorded as ok when both the dataset file and the
+served model could be verified.
 
 Usage:
     python scripts/finetune.py --dry-run                # validate config only
     python scripts/finetune.py                          # use config/finetune.yaml
     python scripts/finetune.py --base-model qwen3-30b-a3b --dataset data/x.jsonl --output my-ft
 
-The dataset is a JSONL file with a "text" column (recorded for provenance).
+The dataset is a JSONL file with a "text" column. It must exist for a real
+run; its sha256 is recorded for provenance. The output model must already be
+imported into the server (e.g. `ollama create`/`ollama cp`) before a real run.
 """
 
 from __future__ import annotations
@@ -26,6 +31,7 @@ import re
 import time
 from pathlib import Path
 
+import requests
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -114,6 +120,24 @@ def dry_run(cfg: dict) -> int:
     return 0
 
 
+def verify_model(cfg: dict) -> None:
+    server = load_models()["servers"][cfg["server"]]
+    base_url = server["base_url"].rstrip("/")
+    name = cfg["output"]
+    try:
+        resp = requests.get(f"{base_url}/models", timeout=5)
+        resp.raise_for_status()
+    except requests.RequestException as exc:
+        raise RuntimeError(f"server '{cfg['server']}' at {base_url} is not reachable: {exc}") from exc
+    ids = [m.get("id", "") for m in resp.json().get("data", [])]
+    if not any(i == name or i.split(":")[0] == name for i in ids):
+        raise RuntimeError(
+            f"output model '{name}' is not served by '{cfg['server']}' — "
+            f"import it first (e.g. ollama create/cp), then re-run"
+        )
+    print(f"[finetune] verified '{name}' is served by '{cfg['server']}'")
+
+
 def register(cfg: dict) -> None:
     registered = load_models().get("models", {})
     if cfg["output"] in registered:
@@ -181,7 +205,13 @@ def main() -> int:
     run_id = time.strftime("%Y%m%d-%H%M%S")
     started = time.strftime("%Y-%m-%dT%H:%M:%S")
     print(f"[finetune] run {run_id}: {cfg['base_model']} -> {cfg['output']}")
+    data = dataset_path(cfg)
+    if not data.exists():
+        record_evidence(cfg, run_id, "failed", started, error=f"dataset file not found: {data}")
+        print(f"[finetune] FAILED: dataset file not found: {data}")
+        return 1
     try:
+        verify_model(cfg)
         register(cfg)
     except Exception as exc:
         record_evidence(cfg, run_id, "failed", started, error=str(exc))

@@ -29,6 +29,11 @@ Finetune Config References Registered Base Model
     ${server}=    Evaluate    __import__('yaml').safe_load(open(r'''${FINETUNE_CFG}''')).get('server') or 'ollama'    yaml
     Dictionary Should Contain Key    ${models}[servers]    ${server}
 
+Default Dataset File Exists
+    [Tags]    text    finetune
+    ${data}=    Evaluate    __import__('pathlib').Path(r'''${ROOT}''', __import__('yaml').safe_load(open(r'''${FINETUNE_CFG}'''))['dataset'])
+    File Should Exist    ${data}
+
 Pipeline Dry Run Passes
     [Tags]    text    finetune
     File Should Exist    ${FINETUNE_PY}

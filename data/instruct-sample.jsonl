@@ -1,0 +1,5 @@
+{"text": "### Instruction: Explain what version control is used for.\n### Response: Version control records changes to files over time, so you can recover earlier versions, collaborate without overwriting each other's work, and review how a project evolved."}
+{"text": "### Instruction: What is the difference between a stack and a queue?\n### Response: A stack is last-in-first-out (LIFO): the most recently added item is removed first. A queue is first-in-first-out (FIFO): the earliest added item is removed first."}
+{"text": "### Instruction: Summarize the purpose of HTTPS.\n### Response: HTTPS encrypts traffic between a browser and a web server, protecting confidentiality and integrity, and authenticates the server so clients are not talking to an impostor."}
+{"text": "### Instruction: Write a Python function that returns the sum of a list of numbers.\n### Response: def sum_numbers(numbers):\n    return sum(numbers)"}
+{"text": "### Instruction: Why do databases use indexes?\n### Response: Indexes trade extra storage and slower writes for much faster reads: they let the database find rows without scanning the whole table."}
