@@ -55,6 +55,11 @@ def map_to_suites(files: list[str], matrix: dict) -> set[str]:
     return suites
 
 
+def suite_model(suites: set[str], matrix: dict) -> dict[str, str]:
+    """Map each suite to the model it belongs to in the matrix."""
+    return {s: model for model, group in matrix.items() for s in group if s in suites}
+
+
 def main() -> int:
     files = staged_files()
     matrix = yaml.safe_load(SUITES_YAML.read_text())["matrix"]
@@ -68,21 +73,27 @@ def main() -> int:
         return 0
 
     print(f"[precommit] running suites: {', '.join(suites)}")
-    env = dict(os.environ, V2_MODEL="local-audio")
-    cmd = [
-        str(ROOT / ".venv" / "bin" / "python"),
-        "-m",
-        "robot",
-        "--outputdir",
-        str(ROOT / "results" / "precommit"),
-        "--listener",
-        f"{LISTENER}:{ROOT / 'results' / 'precommit'}",
-        *suites,
-    ]
-    rc = subprocess.run(cmd, cwd=ROOT, env=env).returncode
-    if rc != 0:
-        print("[precommit] suite(s) failed — commit blocked")
-        return rc
+    models = suite_model(set(suites), matrix)
+    by_model: dict[str, list[str]] = {}
+    for s in suites:
+        by_model.setdefault(models.get(s, "local-audio"), []).append(s)
+    for model, group in by_model.items():
+        out_dir = ROOT / "results" / "precommit" / model
+        env = dict(os.environ, V2_MODEL=model)
+        cmd = [
+            str(ROOT / ".venv" / "bin" / "python"),
+            "-m",
+            "robot",
+            "--outputdir",
+            str(out_dir),
+            "--listener",
+            f"{LISTENER}:{out_dir}",
+            *group,
+        ]
+        rc = subprocess.run(cmd, cwd=ROOT, env=env).returncode
+        if rc != 0:
+            print("[precommit] suite(s) failed — commit blocked")
+            return rc
 
     verified.write_text("\n".join(suites) + "\n")
     head = subprocess.run(
