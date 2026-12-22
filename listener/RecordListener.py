@@ -92,6 +92,12 @@ def _ollama_quantization(origin: str, model_name: str | None) -> str | None:
     except (requests.RequestException, ValueError):
         return None
 
+_LIBRARIES = str(Path(__file__).resolve().parent.parent / "libraries")
+if _LIBRARIES not in sys.path:
+    sys.path.insert(0, _LIBRARIES)
+
+from redact import redact_obj  # noqa: E402
+
 
 class RecordListener:
     ROBOT_LISTENER_API_VERSION = 3
@@ -107,7 +113,7 @@ class RecordListener:
 
     def _write(self, record: dict):
         record["ts"] = time.time()
-        self._file.write(json.dumps(record) + "\n")
+        self._file.write(json.dumps(redact_obj(record)) + "\n")
         self._file.flush()
 
     def _run_meta(self) -> dict:
