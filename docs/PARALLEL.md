@@ -23,9 +23,9 @@ suites, each with its own `output.xml`, plus a combined `output.xml` at the top 
 
 ## Multi-host (planned)
 
-`config/hosts.yaml` is a template for remote host definitions. True remote execution
-(distributing suites to other machines) is not wired yet — `--parallel` currently
-parallelizes on the local host only. See issue #726 for status.
+True remote execution (distributing suites to other machines) is not wired yet —
+`--parallel` currently parallelizes on the local host only. A host-config schema
+will be added when remote-host support lands. See issue #726 for status.
 
 ## Notes
 
